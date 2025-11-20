@@ -9,13 +9,11 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	pass
 
-
 func _on_btn_iniciar_pressed() -> void:
-	get_tree().change_scene_to_file("res://Scenes/ilhaPrincipal.tscn")
-
-func _on_btn_config_pressed() -> void:
-	pass # Replace with function body.
-
+	SceneControler.change_scene("res://Scenes/ilhaPrincipal.tscn", Vector3(-58.0, 51.4, -44.6))
 
 func _on_btn_sair_pressed() -> void:
+	get_tree().quit()
+
+func _on_btn_ajuda_pressed() -> void:
 	pass # Replace with function body.

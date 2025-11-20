@@ -32,6 +32,8 @@ var target_return_position: Vector3
 @onready var detection_area: Area3D = $detectionArea
 @onready var ray_cast_3d: RayCast3D = $RayCast3D
 
+@onready var barra_vida: TextureProgressBar = $SubViewport/vida/barraVida
+
 # --- VARIÁVEIS EXPORTADAS ---
 @export var move_speed: float = 12.0
 @export var attack_range: float = 8.0
@@ -57,10 +59,19 @@ var target_return_position: Vector3
 	"tecido": preload("res://Sons/passos/Footsteps_Rock_Walk_05.wav")
 }
 
+@export var itemDropavel: Array[PackedScene]
+@export_range(0.0, 1.0) var drop_chance: float = 1.0
+
 # --- VARIÁVEIS INTERNAS ---
 var player: CharacterBody3D
 var combo_count: int = 0
 var idle_timer: float = 0.0
+
+var knockback_velocity: Vector3 = Vector3.ZERO
+@export var knockback_decay: float = 2.0
+
+func apply_knockback(direction: Vector3, force: float):
+	knockback_velocity = direction * force
 
 #=============================================================================
 # FUNÇÕES DO GODOT
@@ -78,12 +89,21 @@ func _ready() -> void:
 	weapon_area.body_entered.connect(_on_weapon_area_body_entered)
 	
 	_setup_animation_blends()
+	
+	await get_tree().process_frame
 	setup_waypoints()
+	
 	#print ("lista waypoints: ", waypoints)
 	# Inicia no estado IDLE
+	player = Globais.playerInst
 	enter_state(State.IDLE)
 
 func _physics_process(delta: float) -> void:
+	#player = Globais.playerInst
+	if knockback_velocity.length() > 0.1:
+		velocity += knockback_velocity
+		knockback_velocity = knockback_velocity.move_toward(Vector3.ZERO, knockback_decay * delta)
+	
 	match current_state:
 		State.IDLE:
 			animation_player.play("idlev3")
@@ -207,7 +227,7 @@ func enter_state(new_state: State) -> void:
 func setup_waypoints():
 	if waypoint_container:
 		for child in waypoint_container.get_children():
-			if child is Marker3D:
+			if child is CollisionShape3D:
 				waypoints.append(child.global_position)
 				
 		if waypoints.size() > 0:
@@ -258,8 +278,14 @@ func _perform_attack_combo() -> void:
 
 func in_self_damage(player_attack: Vector2) -> void:
 	health_enemy -= randi_range(player_attack.x, player_attack.y)
+	barra_vida.value = health_enemy
+	print(health_enemy)
 	
 	if health_enemy <= 0:
+		drop_item()
+		Globais.update_quant_Inimigo(1)
+		await get_tree().process_frame
+		await get_tree().process_frame
 		queue_free()
 
 #=============================================================================
@@ -289,6 +315,21 @@ func _on_weapon_area_body_entered(body: Node3D) -> void:
 #=============================================================================
 # FUNÇÕES AUXILIARES
 #=============================================================================
+
+func drop_item() -> void:
+	if itemDropavel.size() == 0:
+		return
+		
+	if randf() > drop_chance:
+		return
+
+	# 3. Escolhe um item aleatório da Array
+	var scene_to_spawn = itemDropavel.pick_random()
+	var item_instance = scene_to_spawn.instantiate()
+	get_parent().add_child(item_instance)
+	#get_tree().current_scene.add_child(item_instance)
+	item_instance.global_position = global_position + Vector3(0, 0.5, 0)
+	print("item dropado: ", item_instance)
 
 func play_step_sound() -> void:
 	ray_cast_3d.force_raycast_update()
