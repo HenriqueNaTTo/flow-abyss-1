@@ -16,6 +16,7 @@ export_presets.cfg
 *.tres
 
 # Folders to ignore
+.tmp.driveupload/
 /Scenes/
 .mono/
 .vscode/
@@ -44,3 +45,34 @@ res://addons/
 Thumbs.db # Windows
 Desktop.ini # Windows
 *~ # Linux
+.tmp.driveupload/207028
+.tmp.driveupload/207030
+.tmp.driveupload/207032
+.tmp.driveupload/207034
+.tmp.driveupload/207036
+.tmp.driveupload/207038
+.tmp.driveupload/207040
+.tmp.driveupload/207042
+.tmp.driveupload/207044
+.tmp.driveupload/207046
+.tmp.driveupload/207048
+.tmp.driveupload/207050
+.tmp.driveupload/207052
+.tmp.driveupload/207054
+.tmp.driveupload/207058
+.tmp.driveupload/207060
+.tmp.driveupload/207062
+.tmp.driveupload/207064
+.tmp.driveupload/207066
+.tmp.driveupload/207068
+.tmp.driveupload/207070
+.tmp.driveupload/207072
+.tmp.driveupload/207074
+.tmp.driveupload/207076
+.tmp.driveupload/207080
+.tmp.driveupload/207082
+.tmp.driveupload/207084
+.tmp.driveupload/207086
+.tmp.driveupload/207088
+.tmp.driveupload/207090
+.tmp.driveupload/207092
